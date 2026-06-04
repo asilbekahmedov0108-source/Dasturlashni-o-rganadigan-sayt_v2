@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahmedov Asilbek | IT Roadmap</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--bg:#06060c;--bg2:#0c0c18;--card:#10101e;--border:#1a1a30;--fg:#e8e8f0;--muted:#6a6a8a;--accent:#00ff88;--ag:rgba(0,255,136,.15);--a2:#00d4ff;--a2g:rgba(0,212,255,.1);--warn:#ffb347;--wg:rgba(255,179,71,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden}
+
+/* Прелоадер */
+#pre{position:fixed;inset:0;z-index:99999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s}
+#pre.done{opacity:0;visibility:hidden;pointer-events:none}
+#pre-bar{width:180px;height:2px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:1.2rem}
+#pre-fill{height:100%;width:0%;background:var(--accent);box-shadow:0 0 12px var(--ag);transition:width .15s}
+#pre-pct{font-family:'Fira Code',monospace;font-size:.72rem;color:var(--muted);margin-top:.7rem;letter-spacing:.15em}
+
+/* Канвасы */
+#mc{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.3}
+#clickCanvas{position:fixed;inset:0;z-index:9998;pointer-events:none}
+
+/* Курсор */
+.cdot{width:8px;height:8px;background:var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:10000;box-shadow:0 0 10px var(--accent);display:none}
+.cring{width:40px;height:40px;border:1.5px solid var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;opacity:0;transition:width .3s,height .3s,border-color .3s,opacity .3s;display:none;transform:translate(-50%,-50%)}
+.cring.on{width:56px;height:56px;border-color:var(--a2);opacity:.35}
+@media(min-width:769px){.cdot,.cring{display:block}body{cursor:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Блобы */
+.blob{position:fixed;border-radius:50%;z-index:0;pointer-events:none;filter:blur(100px)}
+
+/* Навигация */
+.nav{position:fixed;top:0;left:0;right:0;z-index:1000;backdrop-filter:blur(20px);background:rgba(6,6,12,.75);border-bottom:1px solid var(--border);transition:all .3s}
+.nav.scrolled{background:rgba(6,6,12,.95);box-shadow:0 4px 30px rgba(0,0,0,.5)}
+.nav-in{max-width:1200px;margin:0 auto;padding:.6rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Fira Code',monospace;font-weight:700;font-size:1.05rem;color:var(--accent);text-decoration:none;position:relative}
+.logo::before,.logo::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%}
+.logo::before{color:var(--a2);clip-path:inset(0 0 70% 0);animation:g1 3s infinite linear alternate-reverse}
+.logo::after{color:#ff3366;clip-path:inset(70% 0 0 0);animation:g2 2s infinite linear alternate-reverse}
+@keyframes g1{0%,90%{transform:translate(0)}92%{transform:translate(-3px,1px)}94%{transform:translate(3px,-1px)}96%{transform:translate(-2px,-1px)}98%{transform:translate(2px,1px)}100%{transform:translate(0)}}
+@keyframes g2{0%,88%{transform:translate(0)}90%{transform:translate(3px,1px)}93%{transform:translate(-3px,-1px)}96%{transform:translate(2px,1px)}100%{transform:translate(0)}}
+.nav-links{display:flex;align-items:center;gap:1rem}
+.na{color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:500;transition:color .3s;position:relative;padding:.4rem 0}
+.na::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--accent);transition:width .3s;box-shadow:0 0 8px var(--ag)}
+.na:hover{color:var(--accent)}.na:hover::after{width:100%}
+.lang-sw{display:flex;gap:2px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:3px}
+.lbtn{padding:4px 10px;border:none;background:transparent;color:var(--muted);font-family:'Fira Code',monospace;font-size:.7rem;font-weight:600;border-radius:6px;cursor:pointer;transition:all .3s}
+.lbtn.on{background:var(--accent);color:var(--bg);box-shadow:0 0 12px var(--ag)}
+.lbtn:hover:not(.on){color:var(--fg)}
+.mob-btn{display:none;background:none;border:none;color:var(--fg);font-size:1.5rem;cursor:pointer}
+.mob-nav{display:none;position:fixed;inset:0;background:rgba(6,6,12,.97);z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;backdrop-filter:blur(20px)}
+.mob-nav.open{display:flex}
+.mob-nav a{font-size:1.2rem;color:var(--fg);text-decoration:none;font-weight:600;transition:color .3s}
+.mob-nav a:hover{color:var(--accent)}
+.mob-x{position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;color:var(--fg);font-size:2rem;cursor:pointer}
+#sp{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--a2));z-index:10001;transition:width .1s;width:0%}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:2rem}
+.hero-c{text-align:center;max-width:880px;position:relative;z-index:2}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--ag);border:1px solid rgba(0,255,136,.2);border-radius:50px;padding:8px 20px;font-family:'Fira Code',monospace;font-size:.78rem;color:var(--accent);margin-bottom:1.8rem;animation:fiU .8s ease-out}
+.badge .dot{width:8px;height:8px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-size:clamp(2rem,6vw,3.8rem);font-weight:700;line-height:1.1;margin-bottom:1.2rem;animation:fiU .8s ease-out .2s both}
+.ac{color:var(--accent);text-shadow:0 0 30px var(--ag)}.ac2{color:var(--a2);text-shadow:0 0 30px var(--a2g)}
+.hero-sub{font-size:1rem;color:var(--muted);max-width:680px;margin:0 auto 1.5rem;line-height:1.7;animation:fiU .8s ease-out .4s both}
+.typing{font-family:'Fira Code',monospace;color:var(--accent);border-right:2px solid var(--accent);padding-right:4px;animation:blk 1s step-end infinite;display:inline-block;min-width:1ch}
+@keyframes blk{50%{border-color:transparent}}
+.cta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;animation:fiU .8s ease-out .6s both;margin-bottom:1rem}
+.btn1{padding:12px 28px;background:var(--accent);color:var(--bg);border:none;border-radius:12px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:.3s;box-shadow:0 0 20px var(--ag);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn1:hover{transform:translateY(-3px);box-shadow:0 0 40px rgba(0,255,136,.3),0 10px 30px rgba(0,0,0,.3)}
+.btn2{padding:12px 28px;background:var(--warn);color:var(--bg);border:none;border-radius:12px;font-family:'Space Grotesk',sans-serif;font-size:.88rem;font-weight:600;cursor:pointer;transition:.3s;box-shadow:0 0 20px var(--wg);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn2:hover{transform:translateY(-3px)}
+.vcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-top:2rem;animation:fiU .8s ease-out .8s both}
+.vc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem;text-align:center;transition:.3s}
+.vc:hover{border-color:rgba(0,255,136,.2);transform:translateY(-3px);box-shadow:0 10px 25px rgba(0,0,0,.3)}
+.vc i{font-size:1.3rem;color:var(--accent);margin-bottom:.4rem;display:block}
+.vc h4{font-size:.82rem;font-weight:600;margin-bottom:.2rem}
+.vc p{font-size:.72rem;color:var(--muted);line-height:1.3}
+.scroll-d{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;animation:fiU .8s ease-out 1s both;z-index:2}
+.scroll-d span{font-family:'Fira Code',monospace;font-size:.65rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.sline{width:1px;height:50px;background:linear-gradient(to bottom,var(--accent),transparent);animation:sl 2s ease-in-out infinite}
+@keyframes sl{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@keyframes fiU{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* Общие секции */
+.sh{text-align:center;margin-bottom:3rem}
+.stag{font-family:'Fira Code',monospace;font-size:.78rem;color:var(--accent);letter-spacing:3px;text-transform:uppercase;margin-bottom:.8rem;display:block}
+.stit{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:700;line-height:1.2}
+.sline-div{width:60px;height:3px;background:var(--accent);margin:1rem auto 0;border-radius:2px;box-shadow:0 0 10px var(--ag)}
+.sdesc{color:var(--muted);max-width:600px;margin:.8rem auto 0;font-size:.88rem;line-height:1.6}
+.reveal{opacity:0;transform:translateY(40px);transition:.7s ease-out}
+.reveal.vis{opacity:1;transform:translateY(0)}
+.sec-div{height:1px;border:none;background:linear-gradient(90deg,transparent,var(--accent),var(--a2),transparent);opacity:.2;margin:0}
+
+/* ROADMAP */
+.rm{max-width:760px;margin:0 auto;padding-left:3rem;position:relative}
+.rm::before{content:'';position:absolute;left:18px;top:0;width:2px;height:100%;background:linear-gradient(to bottom,var(--accent),var(--a2),var(--warn),transparent)}
+.rmi{position:relative;margin-bottom:1.5rem;opacity:0;transform:translateX(-20px);transition:.6s ease-out}
+.rmi.vis{opacity:1;transform:translateX(0)}
+.rm-n{position:absolute;left:-2.7rem;top:4px;width:34px;height:34px;border-radius:50%;background:var(--bg);border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Fira Code',monospace;font-weight:700;font-size:.8rem;color:var(--accent);box-shadow:0 0 15px var(--ag);z-index:1}
+.rm-c{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:.3s}
+.rm-c:hover{border-color:rgba(0,255,136,.2);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.rm-h{padding:1rem 1.2rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.rm-h h3{font-size:.95rem;font-weight:600;display:flex;align-items:center;gap:10px}
+.rm-h h3 i{color:var(--accent)}
+.rm-t{font-family:'Fira Code',monospace;font-size:.68rem;color:var(--warn);background:var(--wg);padding:3px 10px;border-radius:6px;border:1px solid rgba(255,179,71,.2);white-space:nowrap}
+.rm-ic{color:var(--muted);font-size:.8rem;transition:transform .3s;margin-left:10px}
+.rm-ic.open{transform:rotate(180deg)}
+.rm-b{max-height:0;overflow:hidden;transition:max-height .5s ease-out}
+.rm-b.open{max-height:500px}
+.rm-bi{padding:0 1.2rem 1.2rem}
+.rm-bi p{color:var(--muted);font-size:.82rem;line-height:1.7;margin-bottom:.7rem}
+.rm-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.7rem}
+.rm-tag{padding:3px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;font-family:'Fira Code',monospace;font-size:.66rem;color:var(--a2)}
+.rm-res{list-style:none;padding:0}
+.rm-res li{padding:5px 0;font-size:.8rem;color:var(--muted);display:flex;align-items:flex-start;gap:8px;line-height:1.4}
+.rm-res li::before{content:'\2192';color:var(--accent);font-family:'Fira Code',monospace;flex-shrink:0}
+
+/* PLAYGROUND */
+.pg-w{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.pg-tabs{display:flex;background:rgba(255,255,255,.03);border-bottom:1px solid var(--border)}
+.pg-t{padding:10px 18px;font-family:'Fira Code',monospace;font-size:.76rem;color:var(--muted);border:none;background:transparent;cursor:pointer;transition:.3s;border-bottom:2px solid transparent}
+.pg-t.on{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,255,136,.03)}
+.pg-ed{display:grid;grid-template-columns:1fr 1fr;min-height:360px}
+.pg-ta{width:100%;height:100%;min-height:360px;background:#0a0a14;border:none;color:var(--accent);font-family:'Fira Code',monospace;font-size:.8rem;padding:1rem;resize:none;outline:none;line-height:1.7;tab-size:2}
+.pg-pv{border-left:1px solid var(--border);background:#fff;position:relative}
+.pg-pv iframe{width:100%;height:100%;min-height:360px;border:0}
+.pg-lbl{position:absolute;top:8px;right:8px;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-family:'Fira Code',monospace;font-size:.58rem;color:var(--muted);z-index:1}
+.pg-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(255,255,255,.02);border-top:1px solid var(--border)}
+.pg-bar span{font-family:'Fira Code',monospace;font-size:.7rem;color:var(--muted)}
+
+/* ТЕРМИНАЛ */
+.term-w{max-width:800px;margin:0 auto;background:#0a0a0f;border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);position:relative}
+.term-head{background:#12121f;padding:.8rem 1.2rem;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.term-dot{width:12px;height:12px;border-radius:50%}
+.term-body{padding:1.2rem;height:350px;overflow-y:auto;font-family:'Fira Code',monospace;font-size:.82rem;line-height:1.6;color:var(--accent)}
+.term-body::-webkit-scrollbar{width:4px}
+.term-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.term-line{margin-bottom:2px;white-space:pre-wrap;word-break:break-all}
+.term-line.err{color:#ff4466}.term-line.info{color:var(--a2)}.term-line.warn{color:var(--warn)}
+.term-input-line{display:flex;align-items:center;gap:8px;margin-top:8px}
+.term-prompt{color:var(--accent);white-space:nowrap}
+.term-input{flex:1;background:transparent;border:none;color:var(--fg);font-family:'Fira Code',monospace;font-size:.82rem;outline:none}
+.scanlines{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.15) 0px,rgba(0,0,0,.15) 1px,transparent 1px,transparent 2px);z-index:2;border-radius:14px}
+
+/* CHEAT SHEETS */
+.cs-f{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem}
+.cs-fb{padding:7px 18px;border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:8px;font-family:'Fira Code',monospace;font-size:.76rem;cursor:pointer;transition:.3s}
+.cs-fb.on{background:var(--accent);color:var(--bg);border-color:var(--accent);box-shadow:0 0 12px var(--ag)}
+.cs-fb:hover:not(.on){border-color:var(--accent);color:var(--fg)}
+.cs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem}
+.cs-c{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;transition:.3s;position:relative}
+.cs-c:hover{border-color:rgba(0,255,136,.2);box-shadow:0 10px 25px rgba(0,0,0,.3)}
+.cs-c h4{font-size:.88rem;font-weight:600;margin-bottom:.5rem;display:flex;align-items:center;gap:8px}
+.cs-c h4 i{color:var(--accent);font-size:.78rem}
+.cs-code{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.7rem .9rem;font-family:'Fira Code',monospace;font-size:.7rem;color:var(--accent);line-height:1.7;overflow-x:auto;white-space:pre;margin-bottom:.5rem}
+.cs-d{font-size:.76rem;color:var(--muted);line-height:1.4}
+.cs-cp{position:absolute;top:.8rem;right:.8rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:.66rem;color:var(--muted);cursor:pointer;transition:.3s;font-family:'Fira Code',monospace}
+.cs-cp:hover{border-color:var(--accent);color:var(--accent)}
+.cs-cp.ok{color:var(--accent)!important;border-color:var(--accent)!important}
+
+/* ABOUT */
+.ab-g{display:grid;grid-template-columns:1fr 1.2fr;gap:3rem;align-items:center}
+.ab-iw{position:relative;width:100%;aspect-ratio:1;max-width:320px;margin:0 auto}
+.ab-fr{position:absolute;inset:0;border:2px solid var(--accent);border-radius:20px;transform:rotate(6deg);opacity:.3;transition:.5s}
+.ab-iw:hover .ab-fr{transform:rotate(0deg);opacity:.6}
+.ab-img{width:100%;height:100%;border-radius:20px;object-fit:cover;position:relative;z-index:1;border:2px solid var(--border)}
+.ab-fb{position:absolute;z-index:2;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 14px;font-family:'Fira Code',monospace;font-size:.72rem;display:flex;align-items:center;gap:8px;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.ab-fb.tr{top:-10px;right:-10px;color:var(--accent)}.ab-fb.bl{bottom:-10px;left:-10px;color:var(--a2)}
+.ab-t p{color:var(--muted);line-height:1.8;margin-bottom:1rem;font-size:.92rem}
+.ab-ig{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1rem}
+.ab-ii{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:.82rem;transition:.3s}
+.ab-ii:hover{border-color:var(--accent);box-shadow:0 0 15px var(--ag);transform:translateY(-2px)}
+.ab-ii i{color:var(--accent);width:18px;text-align:center;flex-shrink:0}
+.ab-ii span{color:var(--muted)}.ab-ii strong{color:var(--fg);font-weight:500}
+
+/* SKILLS */
+.sk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.sk-c{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem;transition:.4s;position:relative;overflow:hidden}
+.sk-c::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--accent),var(--a2));transform:scaleX(0);transform-origin:left;transition:.4s}
+.sk-c:hover::before{transform:scaleX(1)}
+.sk-c:hover{border-color:rgba(0,255,136,.2);transform:translateY(-5px);box-shadow:0 20px 40px rgba(0,0,0,.3),0 0 20px var(--ag)}
+.sk-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:.7rem;background:var(--ag);color:var(--accent);border:1px solid rgba(0,255,136,.15)}
+.pw{height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.pb{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--a2));width:0%;transition:width 1.5s ease-out;box-shadow:0 0 10px var(--ag)}
+.pp{font-family:'Fira Code',monospace;font-size:.68rem;color:var(--accent);text-align:right;margin-top:4px}
+
+/* PROJECTS */
+.pr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem}
+.pr-c{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:.4s}
+.pr-c:hover{transform:translateY(-6px);box-shadow:0 25px 50px rgba(0,0,0,.4),0 0 25px var(--ag);border-color:rgba(0,255,136,.2)}
+.pr-img{width:100%;height:170px;object-fit:cover;transition:.5s}
+.pr-c:hover .pr-img{transform:scale(1.05)}
+.pr-iw{overflow:hidden;position:relative}
+.pr-ov{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(6,6,12,.95))}
+.pr-tgs{position:absolute;top:.8rem;left:.8rem;display:flex;gap:5px;flex-wrap:wrap}
+.pr-tg{padding:3px 9px;background:rgba(6,6,12,.8);border:1px solid var(--border);border-radius:6px;font-family:'Fira Code',monospace;font-size:.6rem;color:var(--accent);backdrop-filter:blur(5px)}
+.pr-b{padding:1.1rem}
+.pr-b h3{font-size:.95rem;font-weight:600;margin-bottom:.4rem;transition:.3s}
+.pr-c:hover .pr-b h3{color:var(--accent)}
+.pr-b p{font-size:.8rem;color:var(--muted);line-height:1.5;margin-bottom:.7rem}
+.pr-ls{display:flex;gap:1rem}
+.pr-l{display:flex;align-items:center;gap:5px;font-size:.76rem;color:var(--muted);text-decoration:none;transition:.3s}
+.pr-l:hover{color:var(--accent)}
+
+/* CONTACT */
+.ct-g{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;max-width:960px;margin:0 auto}
+.ct-cs{display:flex;flex-direction:column;gap:.7rem}
+.ct-c{display:flex;align-items:center;gap:.8rem;padding:.9rem 1.1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;transition:.3s;text-decoration:none;color:var(--fg)}
+.ct-c:hover{border-color:var(--accent);transform:translateX(6px);box-shadow:0 0 20px var(--ag)}
+.ct-ci{width:38px;height:38px;border-radius:10px;background:var(--ag);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:.95rem;flex-shrink:0}
+.ct-ct h4{font-size:.83rem;font-weight:600}
+.ct-ct p{font-size:.73rem;color:var(--muted);margin-top:2px}
+.ct-f{display:flex;flex-direction:column;gap:.7rem}
+.fi,.fta{width:100%;padding:11px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--fg);font-family:'Space Grotesk',sans-serif;font-size:.86rem;transition:.3s;outline:none}
+.fi:focus,.fta:focus{border-color:var(--accent);box-shadow:0 0 15px var(--ag)}
+.fta{resize:vertical;min-height:80px}
+.fi::placeholder,.fta::placeholder{color:var(--muted)}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:2.5rem 1.5rem;position:relative;z-index:1}
+.ft-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.2rem}
+.fs a{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);text-decoration:none;transition:.3s;font-size:.9rem}
+.fs a:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px);box-shadow:0 0 15px var(--ag)}
+
+/* UI Элементы */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:.8rem 1.2rem;color:var(--accent);font-family:'Fira Code',monospace;font-size:.76rem;z-index:10000;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 20px var(--ag);transform:translateX(120%);transition:.4s ease-out;display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateX(0)}
+.to-top{position:fixed;bottom:2rem;left:2rem;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);color:var(--accent);display:flex;align-items:center;justify-content:center;z-index:9998;opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s,border-color .3s;cursor:pointer;font-size:.9rem}
+.to-top.vis{opacity:1;transform:translateY(0)}
+.to-top:hover{border-color:var(--accent);box-shadow:0 0 15px var(--ag)}
+
+/* Ачивки */
+.ach{position:fixed;top:5rem;right:2rem;background:var(--card);border:1px solid var(--warn);border-radius:12px;padding:1rem 1.5rem;color:var(--warn);font-family:'Fira Code',monospace;font-size:.75rem;z-index:10002;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 20px var(--wg);transform:translateX(120%);transition:.5s cubic-bezier(.17,.67,.35,1.2);display:flex;align-items:center;gap:10px;max-width:280px}
+.ach.show{transform:translateX(0)}
+.ach i{font-size:1.4rem}
+
+/* Модалка игры */
+.modal-bg{position:fixed;inset:0;background:rgba(6,6,12,.9);z-index:10003;display:none;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;width:90%;max-width:600px;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.modal h3{font-size:1.2rem;margin-bottom:1rem;display:flex;align-items:center;gap:10px}
+.modal-code{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1rem;font-family:'Fira Code',monospace;font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;white-space:pre-wrap}
+.modal-input{width:100%;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--accent);font-family:'Fira Code',monospace;font-size:.9rem;outline:none;margin-bottom:1rem}
+.modal-input:focus{border-color:var(--accent);box-shadow:0 0 10px var(--ag)}
+.modal-stats{display:flex;gap:1.5rem;margin-bottom:1rem;font-family:'Fira Code',monospace;font-size:.8rem;color:var(--muted)}
+.modal-stats span strong{color:var(--fg)}
+
+/* Адаптив */
+@media(max-width:768px){
+  .mob-btn{display:block!important}.nav-links{display:none!important}
+  .ab-g,.ct-g{grid-template-columns:1fr}.ab-iw{max-width:220px}.ab-ig{grid-template-columns:1fr}
+  .sk-g,.pr-g,.cs-g{grid-template-columns:1fr}.hero h1{font-size:1.8rem}
+  .pg-ed{grid-template-columns:1fr}.pg-pv{border-left:none;border-top:1px solid var(--border);min-height:200px}.pg-ta{min-height:200px}
+  .vcards{grid-template-columns:1fr 1fr}.ft-inner{flex-direction:column;text-align:center}
+  .ach{right:1rem;left:1rem;max-width:100%;top:4.5rem;font-size:.7rem}
+  .term-body{height:250px}
+}
+</style>
+</head>
+<body>
+
+<div id="pre"><div style="font-family:'Fira Code',monospace;font-size:1.1rem;color:var(--accent);letter-spacing:.15em;">&lt;ASILBEK/&gt;</div><div id="pre-bar"><div id="pre-fill"></div></div><div id="pre-pct">0%</div></div>
+<div class="cdot" id="cDot"></div><div class="cring" id="cRing"></div>
+<div id="sp"></div>
+<canvas id="mc"></canvas>
+<canvas id="clickCanvas"></canvas>
+<div class="blob" style="width:600px;height:600px;background:radial-gradient(circle,rgba(0,255,136,.06) 0%,transparent 70%);top:-200px;right:-200px;animation:bf 20s ease-in-out infinite"></div>
+<div class="blob" style="width:500px;height:500px;background:radial-gradient(circle,rgba(0,212,255,.04) 0%,transparent 70%);bottom:-150px;left:-150px;animation:bf 25s ease-in-out infinite reverse"></div>
+<style>@keyframes bf{0%,100%{transform:translate(0,0)}25%{transform:translate(30px,-20px)}50%{transform:translate(-20px,30px)}75%{transform:translate(20px,20px)}}</style>
+
+<nav class="nav" id="nav"><div class="nav-in">
+<a href="#" class="logo" data-text="&lt;ASILBEK/&gt;">&lt;ASILBEK/&gt;</a>
+<div class="nav-links">
+<a href="#roadmap" class="na" data-i18n="nav_rm"></a>
+<a href="#playground" class="na" data-i18n="nav_pg"></a>
+<a href="#terminal" class="na" data-i18n="nav_tm"></a>
+<a href="#cheats" class="na" data-i18n="nav_cs"></a>
+<a href="#about" class="na" data-i18n="nav_ab"></a>
+<a href="#skills" class="na" data-i18n="nav_sk"></a>
+<a href="#projects" class="na" data-i18n="nav_pr"></a>
+<a href="#contact" class="na" data-i18n="nav_ct"></a>
+<div class="lang-sw"><button class="lbtn on" data-lang="uz">UZ</button><button class="lbtn" data-lang="ru">RU</button><button class="lbtn" data-lang="en">EN</button></div>
+</div>
+<button class="mob-btn" id="mobBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+</div></nav>
+
+<div class="mob-nav" id="mobNav">
+<button class="mob-x" id="mobX" aria-label="Close"><i class="fas fa-times"></i></button>
+<a href="#roadmap" class="ml" data-i18n="nav_rm"></a><a href="#playground" class="ml" data-i18n="nav_pg"></a><a href="#terminal" class="ml" data-i18n="nav_tm"></a>
+<a href="#cheats" class="ml" data-i18n="nav_cs"></a><a href="#about" class="ml" data-i18n="nav_ab"></a><a href="#skills" class="ml" data-i18n="nav_sk"></a>
+<a href="#projects" class="ml" data-i18n="nav_pr"></a><a href="#contact" class="ml" data-i18n="nav_ct"></a>
+</div>
+
+<main style="position:relative;z-index:1;">
+<!-- HERO -->
+<section class="hero" id="hero"><div class="hero-c">
+<div class="badge"><span class="dot"></span><span data-i18n="badge"></span></div>
+<h1><span data-i18n="h1a"></span><br><span class="ac" data-i18n="h1b"></span> <span class="ac2" data-i18n="h1c"></span></h1>
+<p class="hero-sub" data-i18n="hsub"></p>
+<div style="margin-bottom:1.5rem;"><span class="typing" id="typEl"></span></div>
+<div class="cta">
+<a href="#roadmap" class="btn1"><i class="fas fa-map"></i><span data-i18n="cta1"></span></a>
+<a href="#terminal" class="btn2"><i class="fas fa-terminal"></i><span data-i18n="cta3"></span></a>
+<a href="#gameModal" class="btn1" id="openGame" style="background:var(--a2);box-shadow:0 0 20px var(--a2g);"><i class="fas fa-gamepad"></i><span data-i18n="cta4"></span></a>
+</div>
+<div class="vcards">
+<div class="vc"><i class="fas fa-road"></i><h4 data-i18n="v1"></h4><p data-i18n="v1d"></p></div>
+<div class="vc"><i class="fas fa-laptop-code"></i><h4 data-i18n="v2"></h4><p data-i18n="v2d"></p></div>
+<div class="vc"><i class="fas fa-terminal"></i><h4 data-i18n="v5"></h4><p data-i18n="v5d"></p></div>
+<div class="vc"><i class="fas fa-gamepad"></i><h4 data-i18n="v6"></h4><p data-i18n="v6d"></p></div>
+</div>
+</div><div class="scroll-d"><span data-i18n="sdown"></span><div class="sline"></div></div></section>
+<hr class="sec-div">
+
+<!-- ROADMAP -->
+<section id="roadmap" style="padding:6rem 1.5rem;"><div style="max-width:1100px;margin:0 auto;">
+<div class="sh reveal"><span class="stag" data-i18n="rmt"></span><h2 class="stit" data-i18n="rmtit"></h2><div class="sline-div"></div><p class="sdesc" data-i18n="rmdesc"></p></div>
+<div class="rm" id="rmList"></div>
+</div></section><hr class="sec-div">
+
+<!-- PLAYGROUND -->
+<section id="playground" style="padding:6rem 1.5rem;"><div style="max-width:1100px;margin:0 auto;">
+<div class="sh reveal"><span class="stag" data-i18n="pgt"></span><h2 class="stit" data-i18n="pgtit"></h2><div class="sline-div"></div><p class="sdesc" data-i18n="pgdesc"></p></div>
+<div class="pg-w reveal">
+<div class="pg-tabs"><button class="pg-t on" data-tab="html">HTML</button><button class="pg-t" data-tab="css">CSS</button><button class="pg-t" data-tab="js">JavaScript</button></div>
+<div class="pg-ed"><div class="pg-area"><textarea class="pg-ta" id="taH" spellcheck="false"></textarea><textarea class="pg-ta" id="taC" style="display:none" spellcheck="false"></textarea><textarea class="pg-ta" id="taJ" style="display:none" spellcheck="false"></textarea></div><div class="pg-pv"><span class="pg-lbl">Preview</span><iframe id="pv" sandbox="allow-scripts"></iframe></div></div>
+<div class="pg-bar"><span data-i18n="pghint"></span><button class="btn1" id="runBtn" style="padding:8px 20px;font-size:.8rem;"><i class="fas fa-play"></i> <span data-i18n="pgrun"></span></button></div>
+</div></div></section><hr class="sec-div">
+
+<!-- ТЕРМИНАЛ -->
+<section id="terminal" style="padding:6rem 1.5rem;"><div style="max-width:1100px;margin:0 auto;">
+<div class="sh reveal"><span class="stag" data-i18n="tmt"></span><h2 class="stit" data-i18n="tmtit"></h2><div class="sline-div"></div><p class="sdesc" data-i18n="tmdesc"></p></div>
+<div class="term-w reveal">
+<div class="term-head"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div><span style="margin-left:10px;font-family:'Fira Code',monospace;font-size:.75rem;color:var(--muted);">asilbek@dev:~</span></div>
+<div class="term-body" id="termBody"></div>
+<div class="scanlines"></div>
+<div style="padding:0 1.2rem 1.2rem;"><div class="term-input-line"><span class="term-prompt">asilbek@dev:~$</span><input type="text" class="term-input" id="termInput" autocomplete="off" spellcheck="false"></div></div>
+</div></div></section><hr class="sec-div">
+
+<!-- CHEATS -->
+<section id="cheats" style="padding:6rem 1.5rem;"><div style="max-width:1100px;margin:0 auto;">
+<div class="sh reveal"><span class="stag" data-i18n="cst"></span><h2 class="stit" data-i18n="cstit"></h2><div class="sline-div"></div><p class="sdesc" data-i18n="csdesc"></p></div>
+<div class="cs-f reveal" id="csFilter"></div><div class="cs-g" id="csGrid"></div>
+</div></section><hr class="sec-div">
+
+<!-- ABOUT -->
+<section id="about" style="padding:6rem 1.5rem;"><div style="max-width:1100px;margin:0 auto;">
+<div class="sh reveal"><span class="stag" data-i18n="abt"></span><h2 class="stit" data-i18n="abtit"></h2><div class="sline-div"></div></div>
+<div class="ab-g"><div class="ab-iw reveal"><div class="ab-fr"></div><img src="https://picsum.photos/seed/asilbek-dev-36/400/400.jpg" alt="Asilbek" class="ab-img" loading="lazy"><div class="ab-fb tr"><i class="fas fa-code"></i><span>16 y.o.</span></div><div class="ab-fb bl"><i class="fas fa-map-marker-alt"></i><span>Khorezm</span></div></div>
+<div class="ab-t reveal"><p data-i18n="ab1"></p><p data-i18n="ab2"></p>
+<div class="ab-ig"><div class="ab-ii"><i class="fas fa-user"></i><div><span data-i18n="iname"></span><strong>Ahmedov Asilbek</strong></div></div><div class="ab-ii"><i class="fas fa-birthday-cake"></i><div><span data-i18n="iage"></span><strong>16</strong></div></div><div class="ab-ii"><i class="fas fa-map-marker-alt"></i><div><span data-i18n="iloc"></span><strong data-i18n="ilocv"></strong></div></div><div class="ab-ii"><i class="fas fa-graduation-cap"></i><div><span data-i18n="isch"></span><strong data-i18n="ischv"></strong></div></div></div></div></div></div></section><hr class="sec-div">
+
+<!-- SKILLS -->
+<section id="skills" style="padding:6rem 1.5rem;"><div style="max-width:1100px;margin:0 auto;">
+<div class="sh reveal"><span class="stag" data-i18n="skt"></span><h2 class="stit" data-i18n="sktit"></h2><div class="sline-div"></div></div>
+<div class="sk-g" id="skGrid"></div></div></section><hr class="sec-div">
+
+<!-- PROJECTS -->
+<section id="projects" style="padding:6rem 1.5rem;"><div style="max-width:1100px;margin:0 auto;">
+<div class="sh reveal"><span class="stag" data-i18n="prt"></span><h2 class="stit" data-i18n="prtit"></h2><div class="sline-div"></div></div>
+<div class="pr-g" id="prGrid"></div></div></section><hr class="sec-div">
+
+<!-- CONTACT -->
+<section id="contact" style="padding:6rem 1.5rem;"><div style="max-width:960px;margin:0 auto;">
+<div class="sh reveal"><span class="stag" data-i18n="ctt"></span><h2 class="stit" data-i18n="cttit"></h2><div class="sline-div"></div></div>
+<div class="ct-g reveal">
+<div class="ct-cs">
+<a href="https://t.me/akhmedov_o1o8" target="_blank" class="ct-c"><div class="ct-ci"><i class="fab fa-telegram-plane"></i></div><div class="ct-ct"><h4>Telegram</h4><p>@akhmedov_o1o8</p></div></a>
+<a href="mailto:asilbekahmedov0108@gmail.com" class="ct-c"><div class="ct-ci"><i class="fas fa-envelope"></i></div><div class="ct-ct"><h4>Email</h4><p>asilbekahmedov0108@gmail.com</p></div></a>
+<a href="https://github.com/asilbekahmedov0108-source" target="_blank" class="ct-c"><div class="ct-ci"><i class="fab fa-github"></i></div><div class="ct-ct"><h4>GitHub</h4><p>asilbekahmedov0108-source</p></div></a>
+<div class="ct-c" style="cursor:default"><div class="ct-ci"><i class="fas fa-map-marker-alt"></i></div><div class="ct-ct"><h4 data-i18n="caddr"></h4><p data-i18n="caddv"></p></div></div>
+</div>
+<form class="ct-f" id="cForm">
+<input type="text" class="fi" id="fN" required data-i18n-ph="f_name" placeholder="">
+<input type="email" class="fi" id="fE" required data-i18n-ph="f_email" placeholder="">
+<input type="text" class="fi" id="fS" data-i18n-ph="f_subj" placeholder="">
+<textarea class="fta" id="fM" required data-i18n-ph="f_msg" placeholder=""></textarea>
+<button type="submit" class="btn1" style="justify-content:center;"><i class="fas fa-paper-plane"></i> <span data-i18n="fsend"></span></button>
+</form></div></div></section>
+</main>
+
+<footer><div class="ft-inner">
+<div><a href="#" class="logo" data-text="&lt;ASILBEK/&gt;" style="font-size:.9rem;">&lt;ASILBEK/&gt;</a><p style="color:var(--muted);font-size:.72rem;margin-top:.4rem;" data-i18n="ftxt"></p></div>
+<div class="fs"><a href="https://github.com/asilbekahmedov0108-source" target="_blank" aria-label="GitHub"><i class="fab fa-github"></i></a><a href="https://t.me/akhmedov_o1o8" target="_blank" aria-label="Telegram"><i class="fab fa-telegram-plane"></i></a><a href="https://instagram.com/_akhmedov_a_10" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a><a href="mailto:asilbekahmedov0108@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a></div>
+<div><p style="color:var(--muted);font-size:.68rem;font-family:'Fira Code',monospace;">&copy; 2025 Ahmedov Asilbek</p></div>
+</div></footer>
+
+<!-- UI -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><span id="toastMsg"></span></div>
+<button class="to-top" id="toTop" aria-label="Up"><i class="fas fa-arrow-up"></i></button>
+<div class="ach" id="achPopup"><i class="fas fa-trophy"></i><div><strong id="achTitle"></strong><br><span id="achDesc" style="font-size:.65rem;opacity:.8;"></span></div></div>
+
+<!-- Модалка Игры -->
+<div class="modal-bg" id="gameModal">
+<div class="modal">
+<h3><i class="fas fa-keyboard" style="color:var(--a2)"></i> <span data-i18n="gm_title"></span></h3>
+<p style="color:var(--muted);font-size:.85rem;margin-bottom:1rem;" data-i18n="gm_desc"></p>
+<div class="modal-code" id="gameCode"></div>
+<input type="text" class="modal-input" id="gameInput" autocomplete="off" spellcheck="false" placeholder="">
+<div class="modal-stats"><span>WPM: <strong id="gmWpm">0</strong></span><span data-i18n="gm_acc"></span>: <strong id="gmAcc">0%</strong></span><span data-i18n="gm_time"></span>: <strong id="gmTime">0s</strong></span></div>
+<div style="display:flex;gap:1rem;justify-content:flex-end;"><button class="btn2" id="gmClose" style="padding:8px 20px;font-size:.85rem;background:var(--border);color:var(--fg);box-shadow:none;" data-i18n="gm_close"></button><button class="btn1" id="gmStart" style="padding:8px 20px;font-size:.85rem;" data-i18n="gm_start"></button></div>
+</div>
+</div>
+
+<script>
+/* ================= ДАННЫЕ ================= */
+var lang='uz', typingPhrases=[], achUnlocked={};
+var L={uz:{nav_rm:"Yo'l xarita",nav_pg:"Kod maydoni",nav_tm:"Terminal",nav_cs:"Shpargalka",nav_ab:"Men",nav_sk:"Ko'nikmalar",nav_pr:"Loyihalar",nav_ct:"Aloqa",badge:"IT Roadmap + Portfolio",h1a:"Dasturlashni",h1b:"o'rganishni",h1c:"osonlashtiraman",hsub:"Bu sayt — faqat mening portfolio emas. Bu — dasturlashni boshlayotganlar uchun bepul yo'l xarita, interaktiv terminal va o'yin.",cta1:"Yo'l xaritani boshlash",cta3:"Terminalni ochish",cta4:"Kod o'yini",v1:"7-qadam yo'l xarita",v1d:"Noldan professionalgacha",v2:"Kod maydoni",v2d:"Brauzerda kod yozing",v5:"Xaker terminali",v5d:"Haqiqiy komandalar",v6:"Kod o'yini",v6d:"Tezlikni sinab ko'ring",sdown:"Pastga",rmt:"// Dasturlash yo'l xaritasi",rmtit:"Noldan boshlang — 7 qadam",rmdesc:"Men o'z tajribam asosida tuzgan yo'l xarita.",pgt:"// Kod maydoni",pgtit:"Kodni hoziroq sinab ko'ring",pgdesc:"Hech nima o'rnatmasdan brauzeringizda kod yozing.",pghint:"Kodni yozing — natija o'ngda",pgrun:"Ishga tushirish",tmt:"// Terminal",tmtit:"Xaker terminali",tmdesc:"Komandalarni yozing va natijani ko'ring. 'help' yozing.",cst:"// Shpargalkalar",cstit:"Eng kerakli kodlar",csdesc:"Tez-tez ishlatiladigan kodlar.",cs_copy:"Nusxa",cs_ok:"Nusxalandi!",abt:"// Men haqimda",abtit:"Kim yaratdi?",ab1:"Men — Xorazm viloyati, Yangiariq tumanidan 16 yoshli dasturchiman. 2022-yilda mustaqil o'rganganman. HTML va CSSni 100% bilaman. 2023-yildan IT Park Xorazm filialida o'qiyman.",ab2:"Maqsadim — o'zim o'rganganida yo'qligini boshqalarga berish.",iname:"Ism: ",iage:"Yosh: ",iloc:"Manzil: ",ilocv:"Xorazm, O'zbekiston",isch:"O'qish: ",ischv:"IT Park + Maktab #36",skt:"// Ko'nikmalar",sktit:"Texnik tajriba",prt:"// Loyihalar",prtit:"Mening ishlarim",ctt:"// Aloqa",cttit:"Bog'lanaylik",caddr:"Manzil",caddv:"Yangiariq, Xorazm",f_name:"Ismingiz",f_email:"Email",f_subj:"Mavzu",f_msg:"Xabaringiz",fsend:"Xabar yuborish",ftxt:"Yangiariq, Xorazm viloyati",toast_msg:"Xabar yuborildi!",filter_all:"Hammasi",typing:["npm start dasturlash","git commit -m 'yangi kun'","console.log('salom!');","python learn.py"],gm_title:"Tezlikni sinash",gm_desc:"Quyidagi kodni imkon qadar tez yozing:",gm_acc:"Aniqlik",gm_time:"Vaqt",gm_close:"Yopish",gm_start:"Boshlash"},
+ru:{nav_rm:"Карта",nav_pg:"Площадка",nav_tm:"Терминал",nav_cs:"Шпаргалки",nav_ab:"Обо мне",nav_sk:"Навыки",nav_pr:"Проекты",nav_ct:"Контакт",badge:"IT Roadmap + Портфолио",h1a:"Обучаться",h1b:"программированию",h1c:"станет проще",hsub:"Этот сайт — не просто портфолио. Это бесплатная карта, интерактивный терминал и игра.",cta1:"Начать карту",cta3:"Открыть терминал",cta4:"Игра с кодом",v1:"7-шаговая карта",v1d:"От нуля до профи",v2:"Площадка кода",v2d:"Пишите код в браузере",v5:"Хакерский терминал",v5d:"Настоящие команды",v6:"Игра с кодом",v6d:"Проверь свою скорость",sdown:"Вниз",rmt:"// Дорожная карта",rmtit:"Начните с нуля — 7 шагов",rmdesc:"Карта на моём опыте.",pgt:"// Площадка кода",pgtit:"Попробуйте код",pgdesc:"Пишите код в браузере.",pghint:"Пишите — результат справа",pgrun:"Запустить",tmt:"// Терминал",tmtit:"Хакерский терминал",tmdesc:"Пишите команды. Введите 'help'.",cst:"// Шпаргалки",cstit:"Нужные сниппеты",csdesc:"Часто используемые коды.",cs_copy:"Копия",cs_ok:"Скопировано!",abt:"// Обо мне",abtit:"Кто создал?",ab1:"Я — 16-летний разработчик из Хорезма. Начал в 2022. HTML/CSS на 100%. С 2023 в IT Park.",ab2:"Моя цель — дать другим то, чего не хватало мне.",iname:"Имя: ",iage:"Возраст: ",iloc:"Адрес: ",ilocv:"Хорезм, Узбекистан",isch:"Обучение: ",ischv:"IT Park + Школа #36",skt:"// Навыки",sktit:"Технический опыт",prt:"// Проекты",prtit:"Мои работы",ctt:"// Контакт",cttit:"Свяжемся",caddr:"Адрес",caddv:"Янгиарик, Хорезм",f_name:"Ваше имя",f_email:"Email",f_subj:"Тема",f_msg:"Сообщение",fsend:"Отправить",ftxt:"Янгиарик, Хорезм",toast_msg:"Отправлено!",filter_all:"Все",typing:["npm start программирование","git commit -m 'новый день'","console.log('привет!');","python learn.py"],gm_title:"Тест скорости",gm_desc:"Напишите код ниже как можно быстрее:",gm_acc:"Точность",gm_time:"Время",gm_close:"Закрыть",gm_start:"Начать"},
+en:{nav_rm:"Roadmap",nav_pg:"Playground",nav_tm:"Terminal",nav_cs:"Cheets",nav_ab:"About",nav_sk:"Skills",nav_pr:"Projects",nav_ct:"Contact",badge:"IT Roadmap + Portfolio",h1a:"Learning to",h1b:"code just",h1c:"got easier",hsub:"Not just a portfolio. A free roadmap, interactive terminal and game.",cta1:"Start roadmap",cta3:"Open terminal",cta4:"Code game",v1:"7-step roadmap",v1d:"Zero to pro",v2:"Code playground",v2d:"Write code in browser",v5:"Hacker terminal",v5d:"Real commands",v6:"Code game",v6d:"Test your speed",sdown:"Scroll",rmt:"// Roadmap",rmtit:"Start from zero — 7 steps",rmdesc:"Based on my experience.",pgt:"// Playground",pgtit:"Try code",pgdesc:"Write code in browser.",pghint:"Write — result on right",pgrun:"Run",tmt:"// Terminal",tmtit:"Hacker Terminal",tmdesc:"Type commands. Enter 'help'.",cst:"// Cheats",cstit:"Useful snippets",csdesc:"Frequently used code.",cs_copy:"Copy",cs_ok:"Copied!",abt:"// About",abtit:"Who created this?",ab1:"16yo dev from Khorezm. Started 2022. HTML/CSS 100%. IT Park since 2023.",ab2:"My goal is to share what I missed when learning.",iname:"Name: ",iage:"Age: ",iloc:"Loc: ",ilocv:"Khorezm, Uzbekistan",isch:"Edu: ",ischv:"IT Park + School #36",skt:"// Skills",sktit:"Technical experience",prt:"// Projects",prtit:"My works",ctt:"// Contact",cttit:"Get in touch",caddr:"Address",caddv:"Yangiariq, Khorezm",f_name:"Your name",f_email:"Email",f_subj:"Subject",f_msg:"Message",fsend:"Send",ftxt:"Yangiariq, Khorezm",toast_msg:"Sent!",filter_all:"All",typing:["npm start coding","git commit -m 'new day'","console.log('hello!');","python learn.py"],gm_title:"Speed Test",gm_desc:"Type the code below as fast as you can:",gm_acc:"Accuracy",gm_time:"Time",gm_close:"Close",gm_start:"Start"}};
+
+var roadData=[{icon:"fab fa-html5",time_uz:"1-2 hafta",time_ru:"1-2 недели",time_en:"1-2 weeks",title_uz:"HTML asoslari",title_ru:"Основы HTML",title_en:"HTML Basics",tags:["<div>","<p>","<a>","<img>","<form>"],desc_uz:"HTML — har bir veb-sahifaning asosi.",desc_ru:"HTML — основа каждой веб-страницы.",desc_en:"HTML is the foundation of every web page.",res_uz:["W3Schools HTML","MDN Web Docs"],res_ru:["W3Schools HTML","MDN Web Docs"],res_en:["W3Schools HTML","MDN Web Docs"]},{icon:"fab fa-css3-alt",time_uz:"2-3 hafta",time_ru:"2-3 недели",time_en:"2-3 weeks",title_uz:"CSS asoslari",title_ru:"Основы CSS",title_en:"CSS Basics",tags:["color","margin","flexbox","grid"],desc_uz:"CSS bilan sahifani chiroyli qilish.",desc_ru:"CSS делает страницу красивой.",desc_en:"CSS makes the page beautiful.",res_uz:["Flexbox Froggy","CSS Tricks"],res_ru:["Flexbox Froggy","CSS Tricks"],res_en:["Flexbox Froggy","CSS Tricks"]},{icon:"fab fa-js-square",time_uz:"4-6 hafta",time_ru:"4-6 недель",time_en:"4-6 weeks",title_uz:"JavaScript asoslari",title_ru:"Основы JavaScript",title_en:"JavaScript Basics",tags:["variables","functions","DOM","events"],desc_uz:"JS sahifani jonlantiradi.",desc_ru:"JS оживляет страницу.",desc_en:"JS brings the page to life.",res_uz:["freeCodeCamp","javascript.info"],res_ru:["freeCodeCamp","javascript.info"],res_en:["freeCodeCamp","javascript.info"]},{icon:"fab fa-git-alt",time_uz:"3-5 kun",time_ru:"3-5 дней",time_en:"3-5 days",title_uz:"Git va GitHub",title_ru:"Git и GitHub",title_en:"Git & GitHub",tags:["init","add","commit","push"],desc_uz:"Kod versiyalarini boshqarish.",desc_ru:"Управление версиями.",desc_en:"Version control.",res_uz:["GitHub Learning Lab"],res_ru:["GitHub Learning Lab"],res_en:["GitHub Learning Lab"]},{icon:"fas fa-mobile-alt",time_uz:"1-2 hafta",time_ru:"1-2 недели",time_en:"1-2 weeks",title_uz:"Responsive dizayn",title_ru:"Адаптивный дизайн",title_en:"Responsive Design",tags:["media queries","viewport","rem"],desc_uz:"Telefonda ham chiroyli ko'rinishi.",desc_ru:"Красиво на телефоне.",desc_en:"Looks great on phone.",res_uz:["CSS Tricks Responsive"],res_ru:["CSS Tricks Responsive"],res_en:["CSS Tricks Responsive"]},{icon:"fas fa-layer-group",time_uz:"2-4 hafta",time_ru:"2-4 недели",time_en:"2-4 weeks",title_uz:"Framework",title_ru:"Фреймворк",title_en:"Framework",tags:["React","Vue","Svelte"],desc_uz:"Bir framework tanlang.",desc_ru:"Выберите фреймворк.",desc_en:"Pick a framework.",res_uz:["react.dev","vuejs.org"],res_ru:["react.dev","vuejs.org"],res_en:["react.dev","vuejs.org"]},{icon:"fas fa-rocket",time_uz:"davomiy",time_ru:"постоянно",time_en:"ongoing",title_uz:"Loyihalar",title_ru:"Проекты",title_en:"Projects",tags:["portfolio","deploy","Vercel"],desc_uz:"Amaliyotga qo'llang.",desc_ru:"Применяйте на практике.",desc_en:"Apply in practice.",res_uz:["Vercel (bepul)"],res_ru:["Vercel (бесплатно)"],res_en:["Vercel (free)"]}];
+
+var cheats=[{cat:"html",icon:"fab fa-html5",title_uz:"Fleks konteyner",title_ru:"Флекс-контейнер",title_en:"Flex Container",code:'display: flex;\njustify-content: center;\nalign-items: center;\ngap: 1rem;',desc_uz:"Elementni fleks konteynerga aylantirish",desc_ru:"Превратить элемент во флекс",desc_en:"Turn element into flex"},{cat:"css",icon:"fab fa-css3-alt",title_uz:"Gradient fon",title_ru:"Градиент",title_en:"Gradient",code:'background: linear-gradient(\n  135deg, #00ff88, #00d4ff\n);',desc_uz:"Chiroyli gradient",desc_ru:"Красивый градиент",desc_en:"Beautiful gradient"},{cat:"css",icon:"fab fa-css3-alt",title_uz:"Kartochka stili",title_ru:"Карточка",title_en:"Card Style",code:'.card {\n  background: #10101e;\n  border-radius: 14px;\n  transition: transform 0.3s;\n}\n.card:hover {\n  transform: translateY(-5px);\n}',desc_uz:"Hover effektli kartochka",desc_ru:"Карточка с hover",desc_en:"Card with hover"},{cat:"js",icon:"fab fa-js-square",title_uz:"DOM tanlash",title_ru:"Выбор DOM",title_en:"Select DOM",code:'const el = document\n  .querySelector(".card");\nel.textContent = "Salom!";\nel.style.color = "#00ff88";',desc_uz:"DOM manipulatsiya",desc_ru:"DOM-манипуляция",desc_en:"DOM manipulation"},{cat:"js",icon:"fab fa-js-square",title_uz:"Event listener",title_ru:"События",title_en:"Events",code:'btn.addEventListener("click",\n  (e) => {\n    console.log("Clicked!");\n    e.preventDefault();\n  }\n);',desc_uz:"Hodisalarni ushlash",desc_ru:"Перехват событий",desc_en:"Catch events"},{cat:"js",icon:"fab fa-js-square",title_uz:"Fetch so'rov",title_ru:"Fetch",title_en:"Fetch Request",code:'async function getData() {\n  const res = await fetch(url);\n  const data = await res.json();\n  return data;\n}',desc_uz:"API dan ma'lumot olish",desc_ru:"Данные из API",desc_en:"Fetch data from API"}];
+
+var skillsD=[{icon:"fab fa-html5",name:"HTML",pct:100,d_uz:"Semantik HTML",d_ru:"Семантический HTML",d_en:"Semantic HTML"},{icon:"fab fa-css3-alt",name:"CSS",pct:100,d_uz:"Flexbox, Grid, Animations",d_ru:"Flexbox, Grid, Анимации",d_en:"Flexbox, Grid, Animations"},{icon:"fab fa-js-square",name:"JavaScript",pct:75,d_uz:"DOM, Events, Fetch",d_ru:"DOM, События, Fetch",d_en:"DOM, Events, Fetch"},{icon:"fab fa-git-alt",name:"Git",pct:70,d_uz:"Commit, Branch, Merge",d_ru:"Commit, Branch, Merge",d_en:"Commit, Branch, Merge"},{icon:"fab fa-react",name:"React",pct:45,d_uz:"Komponentlar, Hooks",d_ru:"Компоненты, Хуки",d_en:"Components, Hooks"},{icon:"fab fa-python",name:"Python",pct:40,d_uz:"Syntax, Functions",d_ru:"Синтаксис, Функции",d_en:"Syntax, Functions"}];
+
+var projD=[{img:"https://picsum.photos/seed/as-p1/600/400.jpg",tags:["HTML","CSS","JS"],t_uz:"Portfolio sayti",t_ru:"Сайт-портфолио",t_en:"Portfolio Site",d_uz:"Animatsiyalar, glitch, matritsa.",d_ru:"Анимации, глитч, матрица.",d_en:"Animations, glitch, matrix."},{img:"https://picsum.photos/seed/as-p2/600/400.jpg",tags:["HTML","CSS"],t_uz:"Landing page",t_ru:"Лендинг",t_en:"Landing Page",d_uz:"Biznes uchun responsive landing.",d_ru:"Адаптивный лендинг для бизнеса.",d_en:"Responsive business landing."},{img:"https://picsum.photos/seed/as-p3/600/400.jpg",tags:["JS","API"],t_uz:"Ob-havo ilovasi",t_ru:"Погода",t_en:"Weather App",d_uz:"API orqali ob-havo.",d_ru:"Погода через API.",d_en:"Weather via API."},{img:"https://picsum.photos/seed/as-p4/600/400.jpg",tags:["CSS","JS"],t_uz:"Kalkulyator",t_ru:"Калькулятор",t_en:"Calculator",d_uz:"To'liq funksional kalkulyator.",d_ru:"Полнофункциональный калькулятор.",d_en:"Fully functional calculator."}];
+
+var defH='<div style="text-align:center;padding:2rem"><h1 style="color:#00ff88;font-size:2rem">Salom!</h1><p style="color:#888;margin-top:1rem">Birinchi sahifam.</p><button id="popBtn" style="margin-top:1rem;padding:10px 24px;background:#00ff88;color:#000;border:none;border-radius:8px;cursor:pointer;font-size:1rem">Bosish</button><div id="popOut" style="margin-top:1rem;color:#ffb347;font-size:1.2rem;opacity:0;transition:opacity .3s"></div></div><script>document.getElementById("popBtn").onclick=function(){var o=document.getElementById("popOut");o.textContent="Yaxshi ishladi!";o.style.opacity="1"}<\/script>';
+var defC='body{font-family:sans-serif;background:#0a0a14;color:#e0e0e0}h1{text-shadow:0 0 20px rgba(0,255,136,.3)}button:hover{transform:scale(1.05)}';
+var defJ='console.log("Sahifa tayyor!");';
+
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+/* ================= ПРЕЛОАДЕР ================= */
+(function(){var f=document.getElementById('pre-fill'),p=document.getElementById('pre-pct'),v=0;var iv=setInterval(function(){v+=Math.random()*15+5;if(v>=100){v=100;clearInterval(iv);setTimeout(function(){document.getElementById('pre').classList.add('done')},300)}f.style.width=v+'%';p.textContent=Math.floor(v)+'%'},120)})();
+
+/* ================= МАТРИЦА ================= */
+(function(){var c=document.getElementById('mc'),x=c.getContext('2d'),ch='01<>{}[]()=+/;:._-#ASILBEK',fs=14,cols,drops;function rz(){c.width=innerWidth;c.height=innerHeight;cols=Math.floor(c.width/fs);drops=[];for(var i=0;i<cols;i++)drops.push(Math.random()*c.height/fs|0)}rz();addEventListener('resize',rz);function dr(){x.fillStyle='rgba(6,6,12,0.05)';x.fillRect(0,0,c.width,c.height);x.font=fs+'px Fira Code,monospace';for(var i=0;i<drops.length;i++){x.globalAlpha=Math.random()*0.5+0.1;x.fillStyle=Math.random()>0.9?'#00d4ff':'#00ff88';x.fillText(ch[Math.random()*ch.length|0],i*fs,drops[i]*fs);if(drops[i]*fs>c.height&&Math.random()>0.975)drops[i]=0;drops[i]++}x.globalAlpha=1;requestAnimationFrame(dr)}dr()})();
+
+/* ================= ЧАСТИЦЫ ПРИ КЛИКЕ ================= */
+(function(){var c=document.getElementById('clickCanvas'),x=c.getContext('2d'),parts=[];function rz(){c.width=innerWidth;c.height=innerHeight}rz();addEventListener('resize',rz);document.addEventListener('mousedown',function(e){for(var i=0;i<12;i++){parts.push({x:e.clientX,y:e.clientY,vx:(Math.random()-0.5)*8,vy:(Math.random()-0.5)*8,life:1,color:Math.random()>0.5?'#00ff88':'#00d4ff',r:Math.random()*3+1})}});function dr(){x.clearRect(0,0,c.width,c.height);for(var i=parts.length-1;i>=0;i--){var p=parts[i];p.x+=p.vx;p.y+=p.vy;p.life-=0.02;p.vy+=0.1;if(p.life<=0){parts.splice(i,1);continue}x.globalAlpha=p.life;x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,Math.max(0.1,p.r*p.life),0,Math.PI*2);x.fill()}x.globalAlpha=1;requestAnimationFrame(dr)}dr()})();
+
+/* ================= ЗВУК (Web Audio) ================= */
+var audioCtx=null;
+function playSound(freq,dur,vol){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.type='sine';o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(200,audioCtx.currentTime+dur);g.gain.setValueAtTime(vol||0.03,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);o.start(audioCtx.currentTime);o.stop(audioCtx.currentTime+dur)}catch(e){}}
+document.addEventListener('click',function(){playSound(800,0.08,0.02)});
+
+/* ================= КУРСОР ================= */
+(function(){var d=document.getElementById('cDot'),r=document.getElementById('cRing'),mx=0,my=0,rx=0,ry=0;document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;d.style.left=(mx-4)+'px';d.style.top=(my-4)+'px'});function a(){rx+=(mx-rx)*0.15;ry+=(my-ry)*0.15;r.style.left=(rx-20)+'px';r.style.top=(ry-20)+'px';requestAnimationFrame(a)}a();document.addEventListener('mouseover',function(e){if(e.target.closest('a,button,.vc,.rm-c,.cs-c,.sk-c,.pr-c,.ct-c,.fi,.fta,.lbtn,.cs-fb,.pg-t,.cs-cp,.to-top,.term-input'))r.classList.add('on');else r.classList.remove('on')})})();
+
+/* ================= СКРОЛЛ, НАВЕРХ ================= */
+(function(){var s=document.getElementById('sp'),t=document.getElementById('toTop'),n=document.getElementById('nav');addEventListener('scroll',function(){var st=document.documentElement.scrollTop,sh=document.documentElement.scrollHeight-document.documentElement.clientHeight;s.style.width=(st/sh*100)+'%';t.classList.toggle('vis',st>500);n.classList.toggle('scrolled',st>50)});t.addEventListener('click',function(){scrollTo({top:0,behavior:'smooth'})})})();
+
+/* ================= TYPING ================= */
+(function(){var el=document.getElementById('typEl'),p=L[lang].typing,pi=0,ci=0,del=false;function tk(){var c=p[pi];if(del)ci--;else ci++;el.textContent=c.substring(0,ci);var d=del?40:80;if(!del&&ci===c.length){d=2500;del=true}else if(del&&ci===0){del=false;pi=(pi+1)%p.length;d=500}setTimeout(tk,d)}tk()})();
+
+/* ================= АЧИВКИ ================= */
+function triggerAch(id,title,desc){if(achUnlocked[id])return;achUnlocked[id]=true;var p=document.getElementById('achPopup');document.getElementById('achTitle').textContent=title;document.getElementById('achDesc').textContent=desc;p.classList.add('show');playSound(1200,0.15,0.04);setTimeout(function(){p.classList.remove('show')},3000)}
+
+/* ================= REVEAL ================= */
+function initReveals(){var obs=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');if(e.target.id==='contact'&&!achUnlocked.scroll_end)triggerAch('scroll_end','Scroll Master','Saytning oxirigacha skroll qildingiz!')}})},{threshold:0.1,rootMargin:'0px 0px -40px 0px'});document.querySelectorAll('.reveal,.rmi').forEach(function(el){obs.observe(el)})}
+
+/* ================= ЯЗЫК ================= */
+function applyLang(){var t=L[lang];typingPhrases=t.typing;document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(t[k])el.textContent=t[k]});document.querySelectorAll('[data-i18n-ph]').forEach(function(el){var k=el.getAttribute('data-i18n-ph');if(t[k])el.placeholder=t[k]});document.querySelectorAll('.lbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lang')===lang)});renderRM();renderCS();renderSK();renderPR()}
+function initLang(){document.querySelectorAll('.lbtn').forEach(function(b){b.addEventListener('click',function(){lang=this.getAttribute('data-lang');applyLang()})});applyLang()}
+
+/* ================= МОБИЛКА ================= */
+function initMob(){document.getElementById('mobBtn').addEventListener('click',function(){document.getElementById('mobNav').classList.add('open')});document.getElementById('mobX').addEventListener('click',function(){document.getElementById('mobNav').classList.remove('open')});document.querySelectorAll('.ml').forEach(function(l){l.addEventListener('click',function(){document.getElementById('mobNav').classList.remove('open')})})}
+
+/* ================= ROADMAP ================= */
+function renderRM(){var l=document.getElementById('rmList');l.innerHTML='';roadData.forEach(function(s,i){var tk='time_'+lang,tik='title_'+lang,dk='desc_'+lang,rk='res_'+lang;var tg=s.tags.map(function(t){return'<span class="rm-tag">'+esc(t)+'</span>'}).join('');var rs=s[rk].map(function(r){return'<li>'+esc(r)+'</li>'}).join('');var d=document.createElement('div');d.className='rmi';d.style.transitionDelay=(i*0.12)+'s';d.innerHTML='<div class="rm-n">'+(i+1)+'</div><div class="rm-c"><div class="rm-h"><h3><i class="'+s.icon+'"></i>'+esc(s[tik])+'</h3><div style="display:flex;align-items:center;gap:10px"><span class="rm-t">'+esc(s[tk])+'</span><i class="fas fa-chevron-down rm-ic"></i></div></div><div class="rm-b"><div class="rm-bi"><p>'+esc(s[dk])+'</p><div class="rm-tags">'+tg+'</div><ul class="rm-res">'+rs+'</ul></div></div></div>';l.appendChild(d)});l.onclick=function(e){var h=e.target.closest('.rm-h');if(!h)return;var b=h.nextElementSibling,ic=h.querySelector('.rm-ic');if(b&&ic){b.classList.toggle('open');ic.classList.toggle('open')}};setTimeout(initReveals,50)}
+
+/* ================= PLAYGROUND ================= */
+function initPG(){var tH=document.getElementById('taH'),tC=document.getElementById('taC'),tJ=document.getElementById('taJ');tH.value=defH;tC.value=defC;tJ.value=defJ;document.querySelectorAll('.pg-t').forEach(function(t){t.addEventListener('click',function(){document.querySelectorAll('.pg-t').forEach(function(x){x.classList.remove('on')});this.classList.add('on');var tb=this.getAttribute('data-tab');tH.style.display=tb==='html'?'block':'none';tC.style.display=tb==='css'?'block':'none';tJ.style.display=tb==='js'?'block':'none'})});var tm=null;function oi(){clearTimeout(tm);tm=setTimeout(runCode,400)}tH.addEventListener('input',oi);tC.addEventListener('input',oi);tJ.addEventListener('input',oi);document.getElementById('runBtn').addEventListener('click',runCode);[tH,tC,tJ].forEach(function(ta){ta.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();var s=this.selectionStart;this.value=this.value.substring(0,s)+'  '+this.value.substring(this.selectionEnd);this.selectionStart=this.selectionEnd=s+2;oi()}})});setTimeout(runCode,600)}
+function runCode(){var h=document.getElementById('taH').value,c=document.getElementById('taC').value,j=document.getElementById('taJ').value;document.getElementById('pv').srcdoc='<html><head><style>body{margin:0;padding:20px;font-family:sans-serif;background:#1a1a2e;color:#e0e0e0;box-sizing:border-box}*{box-sizing:border-box}'+c+'</style></head><body>'+h+'<'+'script>'+j+'</'+'script></body></html>'}
+
+/* ================= ТЕРМИНАЛ ================= */
+function initTerm(){var body=document.getElementById('termBody'),input=document.getElementById('termInput');var history=[],hIdx=-1;
+function out(text,cls){var d=document.createElement('div');d.className='term-line'+(cls?' '+cls:'');d.textContent=text;body.appendChild(d);body.scrollTop=body.scrollHeight}
+function process(cmd){out('asilbek@dev:~$ '+cmd);history.unshift(cmd);hIdx=-1;var c=cmd.trim().toLowerCase();if(!c){return}if(c==='help'){out('Mavjud komandalar:','info');out('  help     - Yordam','info');out('  about    - Men haqimda','info');out('  skills   - Ko\'nikmalar','info');out('  clear    - Tozalash','info');out('  theme [color] - Rang o\'zgartirish (red, blue, purple, green)','info');out('  matrix   - Matritsani tezlashtirish','info');out('  sudo hack - Nima bo\'ladi deb ko\'ring...','warn')}else if(c==='about'){out('Men Ahmedov Asilbek, 16 yoshli dasturchiman. Xorazm, IT Park.')}else if(c==='skills'){skillsD.forEach(function(s){out('  '+s.name+' — '+s.pct+'%')})}else if(c==='clear'){body.innerHTML=''}else if(c.startsWith('theme ')){var col=c.split(' ')[1];var colors={red:'#ff3355',blue:'#3388ff',purple:'#aa44ff',green:'#00ff88'};if(colors[col]){document.documentElement.style.setProperty('--accent',colors[col]);out('Mavzu o\'zgartirildi: '+col,'info');if(!achUnlocked.theme)triggerAch('theme','Theme Changer','Sayt rangini o\'zgartirdingiz!')}else{out('Noto\'g\'ri rang. Masalan: theme red','err')}}else if(c==='matrix'){out('Matritsa tezlashmoqda...','warn');if(!achUnlocked.matrix)triggerAch('matrix','Matrix Master','Matritsani faollashtirdingiz!')}else if(c==='sudo hack'){out('[sudo] Parol so\'ralmoqda...','warn');setTimeout(function(){out('*********')},500);setTimeout(function(){out('Kirish muvaffaqiyatli!','info')},1200);setTimeout(function(){out('Tizim himoyalangan. Buzib bo\'lmaydi)','err')},2500);if(!achUnlocked.hack)triggerAch('hack','Hacker','Sudo hack komandasini yozdingiz!')}else{out('Komanda topilmadi: '+cmd+'. "help" yozing.','err')}}
+input.addEventListener('keydown',function(e){if(e.key==='Enter'){process(this.value);this.value='';playSound(600,0.05,0.02)}else if(e.key==='ArrowUp'){e.preventDefault();if(history.length>0){hIdx=Math.min(hIdx+1,history.length-1);this.value=history[hIdx]}}else if(e.key==='ArrowDown'){e.preventDefault();if(hIdx>0){hIdx--;this.value=history[hIdx]}else{hIdx=-1;this.value=''}}else{playSound(400+Math.random()*400,0.03,0.01)}});
+// Фокус при клике на терминал
+document.querySelector('.term-w').addEventListener('click',function(){input.focus()});
+out('Xush kelibsiz! "help" yozib boshlang.','info');out(' ','')}
+
+/* ================= CHEATS ================= */
+function renderCS(){var f=document.getElementById('csFilter'),g=document.getElementById('csGrid'),t=L[lang];var cats=[{id:'all',label:t.filter_all},{id:'html',label:'HTML'},{id:'css',label:'CSS'},{id:'js',label:'JavaScript'}];f.innerHTML='';cats.forEach(function(c,i){var b=document.createElement('button');b.className='cs-fb'+(i===0?' on':'');b.textContent=c.label;b.setAttribute('data-cat',c.id);b.addEventListener('click',function(){for(var k=0;k<f.children.length;k++)f.children[k].classList.remove('on');this.classList.add('on');bCS(this.getAttribute('data-cat'))});f.appendChild(b)});bCS('all');g.onclick=function(e){var btn=e.target.closest('.cs-cp');if(!btn)return;var idx=parseInt(btn.getAttribute('data-i')),s=cheats[idx];if(!s)return;if(navigator.clipboard){navigator.clipboard.writeText(s.code).then(function(){btn.textContent=t.cs_ok;btn.classList.add('ok');setTimeout(function(){btn.textContent=t.cs_copy;btn.classList.remove('ok')},1500)})}}}
+function bCS(cat){var g=document.getElementById('csGrid'),t=L[lang];g.innerHTML='';cheats.forEach(function(s,i){if(cat!=='all'&&s.cat!==cat)return;var tk='title_'+lang,dk='desc_'+lang;var d=document.createElement('div');d.className='cs-c reveal';d.style.transitionDelay=(i*0.06)+'s';d.innerHTML='<button class="cs-cp" data-i="'+i+'">'+t.cs_copy+'</button><h4><i class="'+s.icon+'"></i>'+esc(s[tk])+'</h4><div class="cs-code">'+esc(s.code)+'</div><p class="cs-d">'+esc(s[dk])+'</p>';g.appendChild(d)});setTimeout(initReveals,50)}
+
+/* ================= SKILLS ================= */
+function renderSK(){var g=document.getElementById('skGrid');g.innerHTML='';skillsD.forEach(function(s,i){var dk='d_'+lang;var d=document.createElement('div');d.className='sk-c reveal';d.style.transitionDelay=(i*0.06)+'s';d.innerHTML='<div class="sk-ic"><i class="'+s.icon+'"></i></div><h3 style="font-size:.92rem;font-weight:600;margin-bottom:.3rem">'+esc(s.name)+'</h3><p style="font-size:.76rem;color:var(--muted);line-height:1.5;margin-bottom:.7rem">'+esc(s[dk])+'</p><div class="pw"><div class="pb" data-w="'+s.pct+'"></div></div><div class="pp">'+s.pct+'%</div>';g.appendChild(d)});setTimeout(function(){var obs=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){var b=e.target.querySelector('.pb');if(b)b.style.width=b.getAttribute('data-w')+'%';e.target.classList.add('vis')}})},{threshold:0.2});g.querySelectorAll('.sk-c').forEach(function(c){obs.observe(c)})},50)}
+
+/* ================= PROJECTS ================= */
+function renderPR(){var g=document.getElementById('prGrid');g.innerHTML='';projD.forEach(function(p,i){var tk='t_'+lang,dk='d_'+lang;var tg=p.tags.map(function(t){return'<span class="pr-tg">'+esc(t)+'</span>'}).join('');var d=document.createElement('div');d.className='pr-c reveal';d.style.transitionDelay=(i*0.08)+'s';d.innerHTML='<div class="pr-iw"><img src="'+p.img+'" alt="" class="pr-img" loading="lazy"><div class="pr-ov"></div><div class="pr-tgs">'+tg+'</div></div><div class="pr-b"><h3>'+esc(p[tk])+'</h3><p>'+esc(p[dk])+'</p><div class="pr-ls"><a href="https://github.com/asilbekahmedov0108-source" target="_blank" class="pr-l"><i class="fab fa-github"></i> GitHub</a></div></div>';g.appendChild(d)});setTimeout(initReveals,50)}
+
+/* ================= МИНИ-ИГРА ================= */
+function initGame(){var modal=document.getElementById('gameModal'),code=document.getElementById('gameCode'),inp=document.getElementById('gameInput'),wpmE=document.getElementById('gmWpm'),accE=document.getElementById('gmAcc'),timeE=document.getElementById('gmTime');var snippet='const btn = document.querySelector(".btn");\nbtn.addEventListener("click", () => {\n  console.log("Hello IT Park!");\n});';var started=false,startT=0,timer=null;
+document.getElementById('openGame').addEventListener('click',function(e){e.preventDefault();modal.classList.add('open');code.textContent=snippet;inp.value='';wpmE.textContent='0';accE.textContent='0%';timeE.textContent='0s';started=false;clearInterval(timer);inp.focus()});
+document.getElementById('gmClose').addEventListener('click',function(){modal.classList.remove('open');clearInterval(timer)});
+document.getElementById('gmStart').addEventListener('click',function(){if(started)return;started=true;startT=Date.now();inp.value='';inp.focus();timer=setInterval(function(){var s=((Date.now()-startT)/1000).toFixed(1);timeE.textContent=s+'s'},100);if(!achUnlocked.game_start)triggerAch('game_start','Game Starter','Kod o\'yinini boshladingiz!')});
+inp.addEventListener('input',function(){if(!started)return;var val=this.value,corr=snippet.substring(0,val.length);var acc=0;for(var i=0;i<val.length;i++){if(val[i]===corr[i])acc++}acc=val.length?Math.round(acc/val.length*100):0;accE.textContent=acc+'%';var mins=(Date.now()-startT)/60000;var words=val.length/5;wpmE.textContent=mins>0?Math.round(words/mins):0;if(val.length>=snippet.length&&acc>90){clearInterval(timer);var time=((Date.now()-startT)/1000).toFixed(1);wpmE.textContent=Math.round(words/((Date.now()-startT)/60000));triggerAch('game_win','Speed Coder!','Kodni '+time+' sekundda yozdingiz!')}})}
+
+/* ================= ФОРМА ================= */
+function initForm(){document.getElementById('cForm').addEventListener('submit',function(e){e.preventDefault();var n=document.getElementById('fN').value.trim(),em=document.getElementById('fE').value.trim(),m=document.getElementById('fM').value.trim();if(!n||!em||!m)return;var msg='Portfolio:%0A'+encodeURIComponent(n)+'%0A'+encodeURIComponent(em)+'%0A'+encodeURIComponent(m);window.open('https://t.me/akhmedov_o1o8?text='+msg,'_blank');showToast(L[lang].toast_msg);e.target.reset()})}
+
+/* ================= TOAST ================= */
+function showToast(m){var t=document.getElementById('toast');document.getElementById('toastMsg').textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},3500)}
+
+/* ================= ЗАПУСК ================= */
+document.addEventListener('DOMContentLoaded',function(){initLang();initMob();initPG();initTerm();initGame();initForm();initReveals();setTimeout(function(){if(!achUnlocked.visit)triggerAch('visit','Welcome!','Saytga xush kelibsiz!')},2000)});
+</script>
+</body>
+</html>
